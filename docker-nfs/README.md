@@ -111,7 +111,23 @@ Nếu kết quả khác dự kiến, kiểm tra `findmnt` trên hai client
 để xác nhận địa chỉ mount, rồi kiểm tra `exportfs -v` trên Node 2
 để xác nhận các dòng phân quyền cho `.101` và subnet `/24`.
 
-## 5. Minh chứng đã thực hiện
+## 5. Kich ban root squash & no root squash 
+- Root squash (share):
+  - Client
+    - echo 'Client 1 tao file' > root_client1.txt
+    - ls -l root_client1.txt 
+  - Server:
+    - echo 'BI MAT CUA SERVER' > mat_khau_server.txt
+    - Cấp quyền 600 cho file: chmod 600 mat_khau_server.txt
+  - Sau đó Client đọc file sẽ bị chặn (Permission denied)
+- No root squash (no-squash):
+  - Server:
+    - echo 'BI MAT CUA SERVER' > mat_khau_server.txt
+    - chmod 600 mat_khau_server.txt
+  - Client:
+    - echo 'Client tao file se gan voi quyen root' > file_root.txt
+    - ls -l file_root.txt 
+## 6. Minh chứng đã thực hiện
 
 - [Tuần 4–5 — Node 2 và phân quyền RW/RO](minhchung_tuan4_5.md)
 - [Tuần 6 — Đo sync/async và kiểm tra all_squash](minhchung_tuan6_sync_async.md)

@@ -26,18 +26,21 @@ rm: cannot remove '/mnt/nfs_share/minhchung.txt': Read-only file system
                 192.168.10.0/24(sync,wdelay,hide,no_subtree_check,fsid=2,sec=sys,rw,secure,no_root_squash,no_all_squash)
 === 6. KET QUA MOUNT SANG NODE 2 TU CLIENT 1 ===
 
-# Client 1 tạo file
-docker exec nfs-client-1 sh -c \
-  'echo "Minh chung ghi file qua Node 2" > "/mnt/nfs-node2-test/$1"' \
-  sh "$TEST_FILE"
+# Gắn /share vào Client 1 (192.168.10.101) và Client 2 (192.168.10.102):
+  - docker exec nfs-client-1 bash -c "mkdir -p /mnt/nfs_share && (mountpoint -q /mnt/nfs_share || mount -t nfs4 -o vers=4.1,proto=tcp 192.168.10.11:/share /mnt/nfs_share)"
+
+  - docker exec nfs-client-2 bash -c "mkdir -p /mnt/nfs_share && (mountpoint -q /mnt/nfs_share || mount -t nfs4 -o vers=4.1,proto=tcp 192.168.10.11:/share /mnt/nfs_share)"
+# Client 1 tạo và sửa file
+- docker exec -it nfs-client-1 bash // Vào container Client 1
+- cd mnt/nfs_share/
+- echo 'Dong 1: Demo Client 1 tao File' > demo_kb1.txt
+- echo 'Dong 2: Demo Client 1 sua File' >>demo_kb1.txt
 
 # Client 2 đọc file do Client 1 tạo
-docker exec nfs-client-2 cat "/mnt/nfs-node2-test/$TEST_FILE"
+- docker exec -it nfs-client-2 bash // Vào container Client 2
+- cd mnt/nfs_share/
+- cat demo_kb1.txt
 
-# Client 2 thử ghi vào một file kiểm thử riêng
-docker exec nfs-client-2 sh -c \
-  'echo "Thu ghi tu client RO" > "/mnt/nfs-node2-test/ro-$1"' \
-  sh "$TEST_FILE"
-Minh chung ghi file qua Node 2
-sh: 1: cannot create /mnt/nfs-node2-test/ro-node2-test-1795498168.txt: Read-only file system
-
+# Client 2 thử ghi vào một file kiểm thử riêng và xóa file 
+- echo 'Client 2 sua File' >> demo_kb1.txt 
+- rm demo_kb1.txt
